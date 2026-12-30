@@ -1,32 +1,34 @@
 {
+    // Display name in VS Code. Set the Docker hostname separately below.
     "name": "lightning",
+
+    // Published Ubuntu base with the vscode user and common development tools.
     "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
 
     "features": {
-        // Install node.
+        // Provide Node.js and npm to run JavaScript tools and install packages.
         "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
-        // Install the GitHub CLI.
+        // Use gh to authenticate with GitHub and manage issues and pull requests.
         "ghcr.io/devcontainers/features/github-cli:1": {}
     },
 
-    // Fixes the hostname so shell prompts and logs identify the container.
-    "runArgs": ["--hostname", "lightning"],
-
-    // Keep uv's cache on the workspace filesystem so it can hardlink packages
-    // into project virtual environments.
-    "containerEnv": {
-        "UV_CACHE_DIR": "${containerWorkspaceFolder}/.uv-cache"
-    },
-
-    "mounts": [
-        // One volume for the whole container home so all config survive a rebuild.
-        "source=lightning-home,target=/home/vscode,type=volume"
+    "runArgs": [
+        // Give each checkout a distinct Docker container name based on its folder.
+        "--name", "${localWorkspaceFolderBasename}_devcontainer-dev-1",
+        // Identify each checkout by its folder name in shell prompts and logs.
+        "--hostname", "${localWorkspaceFolderBasename}"
     ],
 
-    // Runs the post-create script to set up the container.
-    "postCreateCommand": ".devcontainer/post-create.sh",
+    // Run both the container and its development tools as the same non-root user.
+    "containerUser": "vscode",
+    "remoteUser": "vscode",
 
-    // Connect to the devcontainer as non-root.
-    // It allows Claude Code run with --dangerously-skip-permissions.
-    "remoteUser": "vscode"
+    // Dev Containers runs this script once after creating the container.
+    "postCreateCommand": ["./.devcontainer/post-create.sh"],
+    "waitFor": "postCreateCommand",
+
+    // Keep the uv cache on the same filesystem as the virtual environments.
+    "containerEnv": {
+        "UV_CACHE_DIR": "${containerWorkspaceFolder}/.uv-cache"
+    }
 }

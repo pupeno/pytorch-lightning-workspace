@@ -5,23 +5,12 @@ set -euo pipefail
 
 workspace_dir="$PWD"
 
-echo "==> Upgrading packages"
+echo "==> Upgrading OS packages"
 sudo apt-get update
 sudo apt-get upgrade --yes
 
 echo "==> Installing required packages and useful development tools"
 sudo apt-get install --yes file python3-full ripgrep starship
-
-echo "==> Configuring Starship"
-grep -qxF 'eval "$(starship init bash)"' "$HOME/.bashrc" || echo 'eval "$(starship init bash)"' >> "$HOME/.bashrc"
-grep -qxF 'eval "$(starship init zsh)"' "$HOME/.zshrc" || echo 'eval "$(starship init zsh)"' >> "$HOME/.zshrc"
-mkdir -p "$HOME/.config"
-if [ ! -f "$HOME/.config/starship.toml" ]; then
-    cp "$workspace_dir/.devcontainer/starship.toml" "$HOME/.config/starship.toml"
-fi
-
-echo "==> Installing Codex and Claude Code"
-npm install -g --allow-scripts=@anthropic-ai/claude-code @openai/codex @anthropic-ai/claude-code
 
 echo "==> Installing uv"
 command -v uv >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -31,10 +20,6 @@ echo "==> Installing Python 3.12"
 # Pre-commit's docformatter hook also needs a plain `python3.12` on PATH
 # (see the language_version pin in lightning/.pre-commit-config.yaml).
 uv python install 3.12
-
-echo "==> Fetching Lightning's git submodules"
-git -C "$workspace_dir/lightning" submodule sync --recursive
-git -C "$workspace_dir/lightning" submodule update --init --recursive
 
 echo "==> Setting up Lightning's Python and venv"
 cd "$workspace_dir/lightning"
