@@ -2,8 +2,6 @@
 
 This repository is Pablo's development workspace for contributing to [PyTorch Lightning](https://github.com/Lightning-AI/pytorch-lightning).
 
-It keeps the devcontainer configuration, experiments, and documentation together.
-
 ## Work overview
 
 ### Open pull requests
@@ -30,35 +28,34 @@ It keeps the devcontainer configuration, experiments, and documentation together
 
 ## Initial setup
 
-With Git and Python 3 installed on the host, clone the workspace and set up the `lightning/` checkout.
+Install the dependencies for the experiments in this repository. The editable Lightning dependency uses the sibling `~/code/lightning` checkout.
 
 ```bash
-mkdir lightning
-git clone https://github.com/pupeno/pytorch-lightning-workspace.git lightning/workspace
-./lightning/workspace/setup_third_party_workspace.py
+cd ~/code/lightning-workspace
+uv sync --python 3.12
 ```
 
-Open the outer `lightning/` directory in your editor and reopen it in its dev container.
+Create a separate environment for upstream tests once per Lightning checkout.
+
+```bash
+cd ~/code/lightning
+uv venv --python 3.12
+```
 
 ## Development
 
-In each dev container shell, enter the Lightning checkout and activate its Python environment.
+Activate the upstream environment once per shell.
 
 ```bash
-cd /workspaces/lightning/lightning
+cd ~/code/lightning
 source .venv/bin/activate
 ```
 
-Pull Lightning and update its nested submodules.
-
-```bash
-git pull --recurse-submodules
-```
-
-If you already pulled without `--recurse-submodules`, update the submodules separately.
+Refresh submodules and development dependencies when they change.
 
 ```bash
 git submodule update --init --recursive
+make setup
 ```
 
 ## Tests and checks
